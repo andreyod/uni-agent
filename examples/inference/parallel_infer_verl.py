@@ -273,10 +273,10 @@ def _report(
         logger.info(f"wrote result file to: {result_path}")
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Parallel agent inference over a verl-launched engine (framework + TQ)."
-    )
+def build_arg_parser(description: str = "Parallel agent inference over a verl-launched engine (framework + TQ)."):
+    """Build the shared CLI parser. Split out so other drivers (e.g. the llm-d A/B variant) can
+    add flags on top without duplicating every argument definition."""
+    parser = argparse.ArgumentParser(description=description)
 
     # Input / output.
     parser.add_argument(
@@ -363,6 +363,11 @@ def main() -> None:
         help="Root directory for per-session logs and trajectories; use an empty value to disable.",
     )
 
+    return parser
+
+
+def main() -> None:
+    parser = build_arg_parser()
     args = parser.parse_args()
 
     ray.init()
