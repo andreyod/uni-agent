@@ -7,6 +7,12 @@ This guide demonstrates:
 1. Train `Qwen3-Coder-30B-A3B-Instruct` with the white-box `ReAct Agent`.
 2. Train `Qwen3.5-4B` with the black-box `Claude Code` Agent.
 
+Both recipes here target multi-node clusters with the Megatron backend. For a single 8-GPU
+node with the FSDP backend, and an A/B comparison of vanilla verl routing vs.
+[llm-d-router](https://github.com/llm-d-incubation/llm-d-rl) (EPP) routing during GRPO
+training, see
+[`examples/quickstart/training/LLMD_GRPO_AB_TRAINING.md`](https://github.com/verl-project/uni-agent/blob/main/examples/quickstart/training/LLMD_GRPO_AB_TRAINING.md).
+
 ## Prerequisites
 
 We recommend completing the preceding Quickstart guides before starting training to ensure that the Task dependencies and Sandbox service are working correctly.

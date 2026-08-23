@@ -84,9 +84,19 @@ repeat the `verl` checkout.
 ```bash
 for POD in "$HEAD" "$WORKER"; do
   CONTAINER=$([ "$POD" = "$HEAD" ] && echo ray-head || echo ray-worker)
-  kubectl exec -n "$NAMESPACE" "$POD" -c "$CONTAINER" -- pip install swebench "TransferQueue==0.1.8"
+  kubectl exec -n "$NAMESPACE" "$POD" -c "$CONTAINER" -- pip install "swebench==4.1.0" "TransferQueue==0.1.8"
 done
 ```
+
+**Pin `swebench` — do not install it unpinned.** `uni_agent/tasks/swe_bench/reward.py` and
+`uni_agent/tasks/swe_rebench/reward.py` both import `swebench.harness.test_spec.python`, a
+module `swebench` removed in its `5.0.0` restructuring (confirmed: `swebench==5.0.1` has no
+`harness/test_spec` package at all, only `harness/log_parsers`). An unpinned `pip install
+swebench` silently grabs whatever is latest at install time and breaks reward scoring with
+`ModuleNotFoundError: No module named 'swebench.harness.test_spec'` — every rollout session
+still completes (the agent runs fine), but scoring fails for all of them, which then surfaces
+as a confusing downstream `AssertionError: number of items:[0] < k_partitions:[N]` rather than
+the real import error. `4.1.0` is the last version confirmed to still have this module.
 
 The llm-d-rl manifest's baked-in `llm_d_rl_verl_integration` install can lag its own `llm_d_rl_common`
 dependency (import fails with `ModuleNotFoundError: llm_d_rl_common` when the bridge tries to use it).
@@ -292,7 +302,11 @@ This driver only exercises the rollout path (`generate_sequences_and_wait`) — 
 group, no optimizer, no advantage/loss computation. It is not running GRPO or any RL method; it
 isolates rollout/routing performance from training. To compare under real training, wire the same
 `--agent-loop-manager-class` values into a `verl.trainer.main_ppo` recipe instead (e.g. adapt
-[`examples/quickstart/training/train_qwen3_moe.sh`](../quickstart/training/train_qwen3_moe.sh)).
+[`examples/quickstart/training/train_qwen3_moe.sh`](../quickstart/training/train_qwen3_moe.sh)) —
+done in
+[`examples/quickstart/training/LLMD_GRPO_AB_TRAINING.md`](../quickstart/training/LLMD_GRPO_AB_TRAINING.md),
+which runs a real GRPO A/B comparison (vanilla verl vs. llm-d-router) on SWE-reBench, sized for
+this same cluster's single 8-GPU worker node.
 
 ## 3. Result logs
 

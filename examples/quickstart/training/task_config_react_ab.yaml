@@ -1,0 +1,48 @@
+# Single-node A/B variant of task_config_react.yaml: provider: docker (no sandbox
+# credentials needed, reuses the DinD sidecar) and a token budget/timeout sized for
+# one 8xH200 node rather than production's vefaas/131072-token setup.
+- name: swe_bench
+  sandbox:
+    provider: docker
+    runtime_timeout: 3600
+  agent:
+    name: react
+    max_steps: 60
+    tools:
+      - name: stateful_shell
+        command_timeout: 120
+        env_vars:
+          PAGER: "cat"
+          GIT_PAGER: "cat"
+          MANPAGER: "cat"
+          TQDM_DISABLE: "1"
+          PIP_PROGRESS_BAR: "off"
+      - name: str_replace_editor
+      - name: submit
+    model:
+      temperature: 1.0
+      top_p: 1.0
+      max_total_tokens: 24576
+
+- name: swe_rebench
+  sandbox:
+    provider: docker
+    runtime_timeout: 3600
+  agent:
+    name: react
+    max_steps: 60
+    tools:
+      - name: stateful_shell
+        command_timeout: 120
+        env_vars:
+          PAGER: "cat"
+          GIT_PAGER: "cat"
+          MANPAGER: "cat"
+          TQDM_DISABLE: "1"
+          PIP_PROGRESS_BAR: "off"
+      - name: str_replace_editor
+      - name: submit
+    model:
+      temperature: 1.0
+      top_p: 1.0
+      max_total_tokens: 24576
